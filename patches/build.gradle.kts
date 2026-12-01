@@ -5,10 +5,10 @@ patches {
         name = "Metridium Patches"
         description = "Calm Instagram: no feed, Reels, Explore, endless scrolling, ads or telemetry; " +
             "downloads, ghost mode and clean links. Built on FeurStagram by Jean Herail."
-        source = "git@github.com:YOUR_GITHUB_USERNAME/metridium.git"
-        author = "YOUR_GITHUB_USERNAME (fork of Oxbow by aic0d3r; FeurStagram by Jean Herail)"
-        contact = "https://github.com/YOUR_GITHUB_USERNAME/metridium/issues"
-        website = "https://github.com/YOUR_GITHUB_USERNAME/metridium"
+        source = "git@github.com:TS101V2/metridium.git"
+        author = "TS101V2 (fork of Oxbow by aic0d3r; FeurStagram by Jean Herail)"
+        contact = "https://github.com/TS101V2/metridium/issues"
+        website = "https://github.com/TS101V2/metridium"
         license = "GPLv3"
     }
 }

@@ -19,7 +19,7 @@ public class UpdateCheckerLogicTest {
     /** One asset the way GitHub emits it, keys in GitHub's order: size and digest before the URL. */
     private static String asset(String name, long size) {
         return "    {\n"
-                + "      \"url\": \"https://api.github.com/repos/YOUR_GITHUB_USERNAME/metridium/releases/assets/1\",\n"
+                + "      \"url\": \"https://api.github.com/repos/TS101V2/metridium/releases/assets/1\",\n"
                 + "      \"id\": 1,\n"
                 + "      \"node_id\": \"RA_example\",\n"
                 + "      \"name\": \"" + name + "\",\n"
@@ -33,12 +33,12 @@ public class UpdateCheckerLogicTest {
                 + "      \"created_at\": \"2026-11-23T20:00:00Z\",\n"
                 + "      \"updated_at\": \"2026-11-23T20:00:00Z\",\n"
                 + "      \"browser_download_url\": "
-                + "\"https://github.com/YOUR_GITHUB_USERNAME/metridium/releases/download/v456-1-0-56-78/" + name + "\"\n"
+                + "\"https://github.com/TS101V2/metridium/releases/download/v456-1-0-56-78/" + name + "\"\n"
                 + "    }";
     }
 
     private static final String RELEASE = "{\n"
-            + "  \"url\": \"https://api.github.com/repos/YOUR_GITHUB_USERNAME/metridium/releases/1\",\n"
+            + "  \"url\": \"https://api.github.com/repos/TS101V2/metridium/releases/1\",\n"
             + "  \"tag_name\": \"v456-1-0-56-78\",\n"
             + "  \"draft\": false,\n"
             + "  \"body\": \"" + NOTES + "\",\n"
@@ -49,7 +49,7 @@ public class UpdateCheckerLogicTest {
 
     @Test
     public void eachBuildDownloadsItsOwnApk() {
-        String base = "https://github.com/YOUR_GITHUB_USERNAME/metridium/releases/download/v456-1-0-56-78/";
+        String base = "https://github.com/TS101V2/metridium/releases/download/v456-1-0-56-78/";
         assertEquals(base + "metridium.apk", UpdateChecker.extractApkUrl(RELEASE, false));
         assertEquals(base + "metridium-clone.apk", UpdateChecker.extractApkUrl(RELEASE, true));
         assertEquals(258000001L, UpdateChecker.extractApkSize(RELEASE, false));

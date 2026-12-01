@@ -19,7 +19,7 @@ you inspect the patches and avoid trusting a prebuilt APK. Metridium is a fork o
 
 1. Clone the repository.
    ```sh
-   git clone https://github.com/YOUR_GITHUB_USERNAME/metridium.git
+   git clone https://github.com/TS101V2/metridium.git
    cd metridium
    ```
 

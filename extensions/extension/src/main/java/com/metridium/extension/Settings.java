@@ -91,7 +91,7 @@ public final class Settings {
     public static final int PRIMARY = 0xFFFFFFFF;
 
     static final String SPONSORS_URL = "https://github.com/sponsors/aic0d3r";
-    static final String REPO_URL = "https://github.com/YOUR_GITHUB_USERNAME/metridium";
+    static final String REPO_URL = "https://github.com/TS101V2/metridium";
     public static final int ON_PRIMARY = 0xFF101010;
     /**
      * Destructive actions. A monochrome scheme has no red to lean on, so they

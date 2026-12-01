@@ -9,9 +9,9 @@
 <h3 align="center">Instagram, anchored to the rock you choose.</h3>
 
 <p align="center">
-  <a href="https://github.com/YOUR_GITHUB_USERNAME/metridium/releases/latest"><img src="https://img.shields.io/github/v/release/YOUR_GITHUB_USERNAME/metridium?color=2ea44f" alt="Release"></a>
+  <a href="https://github.com/TS101V2/metridium/releases/latest"><img src="https://img.shields.io/github/v/release/TS101V2/metridium?color=2ea44f" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
-  <a href="https://github.com/YOUR_GITHUB_USERNAME/metridium/releases"><img src="https://img.shields.io/badge/works%20with-Instagram%20456.1.0.56.78-8a2be2" alt="Instagram 456.1.0.56.78"></a>
+  <a href="https://github.com/TS101V2/metridium/releases"><img src="https://img.shields.io/badge/works%20with-Instagram%20456.1.0.56.78-8a2be2" alt="Instagram 456.1.0.56.78"></a>
 </p>
 
 Metridium is a free, open-source patched Instagram for Android that is calm from the first
@@ -37,7 +37,7 @@ Metridium's additions over Oxbow:
 - **Control Panel app** (`panel/`) — a standalone APK holding the whole configuration with
   the same Admin gate, and JSON export/import of the switch state.
 
-**[Download the latest APK](https://github.com/YOUR_GITHUB_USERNAME/metridium/releases/latest)** ·
+**[Download the latest APK](https://github.com/TS101V2/metridium/releases/latest)** ·
 [Patch it yourself](#install) · [FAQ](#faq) · [How it compares](#how-it-compares)
 
 <p align="center">
@@ -130,20 +130,20 @@ Every default on a fresh install, in one table: [METRIDIUM.md](METRIDIUM.md#defa
 No root needed. You log in with your normal Instagram account.
 
 **Option 1: prebuilt APK** (simplest). From
-[Releases](https://github.com/YOUR_GITHUB_USERNAME/metridium/releases/latest):
+[Releases](https://github.com/TS101V2/metridium/releases/latest):
 
 - `metridium.apk` replaces Instagram (uninstall Instagram first)
 - `metridium-clone.apk` installs next to your existing Instagram (you log in separately)
 
 Each release lists SHA256 checksums; check yours with `sha256sum metridium.apk`. The app
 checks for updates on launch. For [Obtainium](https://github.com/ImranR98/Obtainium), add
-`https://github.com/YOUR_GITHUB_USERNAME/metridium` and filter APKs by `metridium\.apk$` (or
+`https://github.com/TS101V2/metridium` and filter APKs by `metridium\.apk$` (or
 `metridium-clone\.apk$`).
 
 **Option 2: patch it yourself with [Morphe Manager](https://morphe.software)**, so no
 prebuilt APK is involved and updates arrive through the Manager. On your phone, open
-[`morphe.software/add-source?github=YOUR_GITHUB_USERNAME/metridium`](https://morphe.software/add-source?github=YOUR_GITHUB_USERNAME/metridium&name=Metridium&app=com.instagram.android)
-(or add the source `github.com/YOUR_GITHUB_USERNAME/metridium` by hand), then patch an Instagram `.apkm`
+[`morphe.software/add-source?github=TS101V2/metridium`](https://morphe.software/add-source?github=TS101V2/metridium&name=Metridium&app=com.instagram.android)
+(or add the source `github.com/TS101V2/metridium` by hand), then patch an Instagram `.apkm`
 bundle from APKMirror. Enable *Clone* to keep the official app too.
 
 <p align="center">
@@ -162,7 +162,7 @@ First launch shows where settings live: **long-press the Home tab**.
 - **"App not installed".** `metridium.apk` can't install over the official Instagram (different
   signature): uninstall Instagram first, or use `metridium-clone.apk`.
 - **A feature stopped working.** Metridium supports one Instagram version at a time (see the
-  badge). Check [open issues](https://github.com/YOUR_GITHUB_USERNAME/metridium/issues) and the latest
+  badge). Check [open issues](https://github.com/TS101V2/metridium/issues) and the latest
   release, then [report it](#support-and-contributing).
 
 More in [docs/INSTALL.md](docs/INSTALL.md).
@@ -222,7 +222,7 @@ you want. Metridium is the other way round, set up calm on first launch.
 | Latest Instagram supported | 456.0 | 456.0, pre-release (452.1 stable) | 456.0 | **456.1** |
 
 *Compared from each project's README, patch list and releases in November 2026. Spot an error? [Open an
-issue](https://github.com/YOUR_GITHUB_USERNAME/metridium/issues/new/choose).*
+issue](https://github.com/TS101V2/metridium/issues/new/choose).*
 
 ## Build it yourself
 
@@ -241,7 +241,7 @@ updates: [METRIDIUM.md](METRIDIUM.md).
 
 ## Support and contributing
 
-- **Found a bug?** [Open an issue](https://github.com/YOUR_GITHUB_USERNAME/metridium/issues/new/choose)
+- **Found a bug?** [Open an issue](https://github.com/TS101V2/metridium/issues/new/choose)
   with your Android version, device, Metridium version and which APK you installed.
 - **Want to help?** Testing on other devices, docs and patch updates for new Instagram
   versions are all welcome: [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md).

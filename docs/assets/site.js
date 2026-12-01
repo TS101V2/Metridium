@@ -3,7 +3,7 @@
 // latest APKs. Pages work without it: counts stay hidden, buttons keep their
 // "latest release" link.
 (function () {
-    var API = 'https://api.github.com/repos/YOUR_GITHUB_USERNAME/metridium/releases?per_page=100';
+    var API = 'https://api.github.com/repos/TS101V2/metridium/releases?per_page=100';
     var CACHE_KEY = 'metridium-releases-v1';
     var CACHE_MS = 10 * 60 * 1000;
 

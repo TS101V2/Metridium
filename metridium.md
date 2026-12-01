@@ -87,7 +87,7 @@ a backup lives in `~/.config/metridium/`. Lose both and existing installs can't 
 ## Rebrand notes
 
 User-visible names, the clone package (`com.instagram.android.metridium`), the updater
-(`YOUR_GITHUB_USERNAME/metridium`) and the signing key are Metridium's. Internal Java/Kotlin packages stay
+(`TS101V2/metridium`) and the signing key are Metridium's. Internal Java/Kotlin packages stay
 `com.metridium.*` on purpose, so upstream merges stay clean.
 
 ## Not done / known limits

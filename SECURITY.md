@@ -23,7 +23,7 @@ Please do not report general Instagram bugs or account issues that are unrelated
 
 If you believe you found a security issue, please don't open a public issue.
 
-Report it privately through GitHub: [Report a vulnerability](https://github.com/YOUR_GITHUB_USERNAME/metridium/security/advisories/new). Only the maintainer can see it.
+Report it privately through GitHub: [Report a vulnerability](https://github.com/TS101V2/metridium/security/advisories/new). Only the maintainer can see it.
 
 ## Trust model
 

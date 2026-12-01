@@ -15,7 +15,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APK="${1:?usage: ./release.sh <instagram.apkm> [--draft]}"
 DRAFT="${2:-}"
-REPO="YOUR_GITHUB_USERNAME/metridium"
+REPO="TS101V2/metridium"
 # shellcheck disable=SC1091
 source "$HOME/.config/metridium/release.env"
 # build.sh finds the SDK for itself, but the gradlew call below needs it too.

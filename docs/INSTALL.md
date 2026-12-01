@@ -4,7 +4,7 @@ Oxbow is a fork of [FeurStagram](https://github.com/jean-voila/FeurStagram) by J
 
 ## Option 1: Download a prebuilt APK
 
-Go to the [latest GitHub release](https://github.com/YOUR_GITHUB_USERNAME/metridium/releases/latest) and download one of the APK files.
+Go to the [latest GitHub release](https://github.com/TS101V2/metridium/releases/latest) and download one of the APK files.
 
 ### metridium.apk (classic)
 
@@ -16,8 +16,8 @@ Uses a different package ID, so it installs alongside the official Instagram app
 
 ## Option 2: Patch it yourself with Morphe Manager
 
-Install [Morphe Manager](https://morphe.software), add the source `github.com/YOUR_GITHUB_USERNAME/metridium`
-(or open <https://morphe.software/add-source?github=YOUR_GITHUB_USERNAME/metridium&name=Metridium&app=com.instagram.android>),
+Install [Morphe Manager](https://morphe.software), add the source `github.com/TS101V2/metridium`
+(or open <https://morphe.software/add-source?github=TS101V2/metridium&name=Metridium&app=com.instagram.android>),
 then patch an Instagram `.apkm` bundle. No prebuilt APK is downloaded; updates arrive through the Manager.
 
 ## Option 3: Build it yourself

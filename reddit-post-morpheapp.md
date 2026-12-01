@@ -20,13 +20,13 @@ It's mostly Piko's utilities plus FeurStagram's blocking, built for Instagram 45
 
 I've only tested it on one phone. Ghost mode (read receipts, typing indicator) is untested because I need a second account and a patient friend, so don't trust that part yet. It's pinned to one Instagram version, so it breaks when Instagram updates until I patch it.
 
-To add it, tap [Add Metridium to Morphe](https://morphe.software/add-source?github=YOUR_GITHUB_USERNAME/metridium&name=Metridium&app=com.instagram.android) on your phone and confirm. (If Reddit's browser doesn't hand off, copy the link into Chrome.) Prebuilt APKs are on the releases page if you'd rather skip patching.
+To add it, tap [Add Metridium to Morphe](https://morphe.software/add-source?github=TS101V2/metridium&name=Metridium&app=com.instagram.android) on your phone and confirm. (If Reddit's browser doesn't hand off, copy the link into Chrome.) Prebuilt APKs are on the releases page if you'd rather skip patching.
 
 GPL-3.0, telemetry blocked, normal Instagram login.
 
 What would you want switchable that isn't there?
 
-https://github.com/YOUR_GITHUB_USERNAME/metridium
+https://github.com/TS101V2/metridium
 
 ---
 
