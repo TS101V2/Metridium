@@ -25,7 +25,7 @@ body:
       required: true
 
   - type: input
-    id: feurstagram-version
+    id: metridium-version
     attributes:
       label: Metridium version or commit
       placeholder: "Example: v1.2.3 or commit hash"
@@ -90,7 +90,7 @@ body:
       placeholder: |
         METRIDIUM_KEYSTORE=./metridium.keystore \
         METRIDIUM_KEYSTORE_PASS=android \
-        METRIDIUM_KEY_ALIAS=feurstagram \
+        METRIDIUM_KEY_ALIAS=metridium \
         ./build.sh instagram.apk
     validations:
       required: false

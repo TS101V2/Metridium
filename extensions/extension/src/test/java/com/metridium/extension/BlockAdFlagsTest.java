@@ -94,9 +94,9 @@ public class BlockAdFlagsTest {
 
     @Test
     public void eachUnitTypeIsAnsweredOnce() {
-        assertEquals("feurstagram_blocked", Block.replaceFeedItemType("ad4ad"));
-        assertEquals("feurstagram_blocked", Block.replaceFeedItemType("stories_netego"));
-        assertEquals("feurstagram_blocked", Block.replaceFeedItemType("vibes_in_feed_unit"));
+        assertEquals("metridium_blocked", Block.replaceFeedItemType("ad4ad"));
+        assertEquals("metridium_blocked", Block.replaceFeedItemType("stories_netego"));
+        assertEquals("metridium_blocked", Block.replaceFeedItemType("vibes_in_feed_unit"));
         assertEquals("media_or_ad", Block.replaceFeedItemType("media_or_ad")); // dropping it would empty the feed
         assertEquals("media", Block.replaceFeedItemType("media"));
         assertNull(Block.replaceFeedItemType(null));

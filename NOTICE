@@ -2,9 +2,9 @@ Metridium
 =====
 
 Copyright (C) Metridium contributors.
-Copyright (C) Metridium contributors.
 
-Oxbow is a fork of Feurstagram (https://github.com/jean-voila/FeurStagram)
+Metridium is a fork of Oxbow (https://github.com/aic0d3r/oxbow) by aic0d3r.
+Oxbow is a fork of FeurStagram (https://github.com/jean-voila/FeurStagram)
 by Jean Herail.
 
 Licensed under the GNU General Public License v3.0 (see LICENSE).
@@ -26,4 +26,4 @@ This project is built with and attributes the following GPLv3 works:
   HushGram's Meta AI patch: the share sheet's "hatch" case, the quick-promotion builder hook
   and the Meta AI feed unit names.
 
-All other code is original to Metridium and Metridium.
+All other code is original to Metridium and its upstreams.

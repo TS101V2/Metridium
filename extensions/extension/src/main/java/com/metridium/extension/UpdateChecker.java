@@ -125,9 +125,13 @@ public final class UpdateChecker implements Runnable {
         this.manual = manual;
     }
 
-    /** SHA-256 of the certificate Metridium releases are signed with (metridium.keystore). */
-    private static final String METRIDIUM_CERT_SHA256 =
-            "f05345ed81cc36d64114daa494145c5ab5c8170cf804b709c14b71d5781242de";
+    /**
+     * SHA-256 of the certificate Metridium releases are signed with (metridium.keystore).
+     * EMPTY until you publish your first release: paste your own certificate's SHA-256 here
+     * (`apksigner verify --print-certs metridium.apk`), or every build stays "not official"
+     * and the in-app updater only ever reports without offering downloads.
+     */
+    private static final String METRIDIUM_CERT_SHA256 = "";
 
     /**
      * Whether this install is one of Metridium's own release APKs. A build patched by the user (Morphe
@@ -135,6 +139,7 @@ public final class UpdateChecker implements Runnable {
      * could never install over it: offering one would only fail.
      */
     static boolean isOfficialBuild(Context context) {
+        if (METRIDIUM_CERT_SHA256.isEmpty()) return false; // no release published yet
         try {
             android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo(
                     context.getPackageName(), android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
@@ -544,7 +549,7 @@ public final class UpdateChecker implements Runnable {
         }
         if (seen.equals(key)) return;
         new Thread(() -> loadNotes(context, "v" + installed.replace('.', '-'), installed, key),
-                "feurstagram-whatsnew").start();
+                "metridium-whatsnew").start();
     }
 
     /**
@@ -585,7 +590,7 @@ public final class UpdateChecker implements Runnable {
                         .post(() -> showWhatsNew(context, tag == null ? "" : tag, notes));
             } catch (Throwable ignored) {
             }
-        }, "feurstagram-whatsnew-debug").start();
+        }, "metridium-whatsnew-debug").start();
     }
 
     private static void showWhatsNew(Context context, String version, String notes) {
@@ -798,7 +803,7 @@ public final class UpdateChecker implements Runnable {
 
         /** Ongoing-download notification. One at a time, so one id is enough. */
         private static final int NOTIFICATION_ID = 0x4645_5552;
-        private static final String CHANNEL_ID = "feurstagram_update";
+        private static final String CHANNEL_ID = "metridium_update";
         /** "Tap to install": raised when Android asks for the user while we are in the background. */
         private static final int READY_NOTIFICATION_ID = NOTIFICATION_ID + 1;
         /** Random per process: exported below Android 13, so the action must not be guessable. */
@@ -834,7 +839,7 @@ public final class UpdateChecker implements Runnable {
             Updater updater = new Updater(context, release);
             updater.registerCancelAction();
             updater.showProgressPage();
-            new Thread(updater::download, "feurstagram-update").start();
+            new Thread(updater::download, "metridium-update").start();
         }
 
         private static void clearNotification(Context app, int id) {
@@ -1174,7 +1179,7 @@ public final class UpdateChecker implements Runnable {
                 long length = apk.length();
                 long written = 0;
                 try (InputStream in = new FileInputStream(apk);
-                     OutputStream out = session.openWrite("feurstagram", 0, length)) {
+                     OutputStream out = session.openWrite("metridium", 0, length)) {
                     byte[] buffer = new byte[131072];
                     int n;
                     while ((n = in.read(buffer)) > 0) {

@@ -8,7 +8,7 @@ import org.w3c.dom.Element
 private const val ACTIVITY = "com.metridium.extension.RestartActivity"
 
 /** Its own process is the whole point: see RestartActivity. */
-private const val PROCESS = ":feurstagram_restart"
+private const val PROCESS = ":metridium_restart"
 
 // The cache-clear restart kills every Instagram process, and a process cannot
 // bring itself back: the activity it starts on the way out is dropped by the

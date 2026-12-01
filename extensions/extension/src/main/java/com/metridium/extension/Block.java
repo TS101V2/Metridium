@@ -74,7 +74,7 @@ public final class Block {
      * Instagram's feed-item parser, so the unit falls through to the parser's
      * "unknown FeedItem type" branch and is dropped without a crash.
      */
-    private static final String INVALID_FEED_TYPE = "feurstagram_blocked";
+    private static final String INVALID_FEED_TYPE = "metridium_blocked";
 
     /** Ad-delivery surfaces injected into feed, stories, profile, DMs, explore, commerce. */
     private static final String[] ADS = {

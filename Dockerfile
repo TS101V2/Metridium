@@ -3,13 +3,13 @@
 # Usage:
 #   1. Put the stock Instagram APK/BUNDLE next to build.sh (e.g. instagram.apkm)
 #   2. Drop the Morphe CLI jar into tools/ (build.sh requires it)
-#   3. docker build --platform linux/amd64 -t feurstagram-build .
+#   3. docker build --platform linux/amd64 -t metridium-build .
 #   4. docker run --rm --platform linux/amd64 \
 #        -v "$PWD:/work" -v feur-gradle:/root/.gradle \
 #        -e GITHUB_TOKEN=<classic PAT with read:packages> -e GITHUB_ACTOR=<you> \
-#        feurstagram-build ./build.sh instagram.apkm --clone
+#        metridium-build ./build.sh instagram.apkm --clone
 #
-# The result lands at ./feurstagram.apk.
+# The result lands at ./metridium.apk.
 # Android's Linux SDK tools are x86-64 binaries. On Apple Silicon, enable
 # amd64 emulation in the container runtime and keep the platform flags above.
 #

@@ -245,6 +245,100 @@ public final class Config {
         return true;
     }
 
+    // --- Admin panel: a PIN that locks the lock away from the 11pm version of you ---
+
+    /**
+     * Stored as "salt|salted SHA-256", hex. The PIN itself is never kept; no entry means no PIN.
+     * With the gate on, the Lock page and the PIN's own management ask for it first, so a lock
+     * set by the 9am version of you cannot be undone by the 11pm one. The answer lives only in
+     * this process: closing settings re-arms the gate.
+     */
+    private static final String ADMIN_PIN = "admin_pin";
+    private static volatile boolean sAdminUnlocked;
+
+    /** Whether an Admin PIN is set. */
+    public static boolean hasAdminPin() {
+        SharedPreferences prefs = prefs();
+        return prefs != null && prefs.getString(ADMIN_PIN, "").contains("|");
+    }
+
+    /** Whether the Admin gate is on: switched on and a PIN set. */
+    public static boolean isAdminLockEnabled() {
+        return getBlocked("admin_lock", false) && hasAdminPin();
+    }
+
+    /** Whether the admin-gated areas may be touched right now. */
+    public static boolean isAdminAreaUnlocked() { return !isAdminLockEnabled() || sAdminUnlocked; }
+
+    /** Opened with a correct PIN; re-armed when the settings window closes. */
+    public static void unlockAdminArea() { sAdminUnlocked = true; }
+
+    /** Re-arms the gate (settings closed, process keeps running). */
+    public static void lockAdminArea() { sAdminUnlocked = false; }
+
+    /** Whether this key is behind the Admin gate and needs a correct PIN first. */
+    public static boolean isAdminGated(String key) {
+        if (!isAdminLockEnabled() || sAdminUnlocked) return false;
+        return "admin_lock".equals(key) || "admin_pin".equals(key)
+                || "hardcore_mode".equals(key) || "cooldown_enabled".equals(key)
+                || "cooldown_hours".equals(key);
+    }
+
+    /** A PIN is 4-8 digits. Plain JVM so tests can run it. */
+    static boolean isValidPin(String pin) {
+        return pin != null && pin.matches("\\d{4,8}");
+    }
+
+    /** Salted SHA-256 of a PIN over one salt, hex; "" when the digest is unavailable. */
+    static String pinHash(String pin, String salt) {
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] hashed = digest.digest((salt + "|" + pin + "|" + salt)
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder(hashed.length * 2);
+            for (byte b : hashed) hex.append(String.format("%02x", b));
+            return hex.toString();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** Whether a stored "salt|hash" entry answers to this PIN. Plain JVM so tests can run it. */
+    static boolean hashMatches(String stored, String pin) {
+        if (!isValidPin(pin) || stored == null) return false;
+        int sep = stored.indexOf('|');
+        if (sep <= 0 || sep + 1 >= stored.length()) return false;
+        String candidate = pinHash(pin, stored.substring(0, sep));
+        if (candidate.isEmpty()) return false;
+        return java.security.MessageDigest.isEqual(
+                candidate.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                stored.substring(sep + 1).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    /** Sets the Admin PIN (4-8 digits). False on a bad PIN or when prefs are missing. */
+    public static boolean setAdminPin(String pin) {
+        if (!isValidPin(pin)) return false;
+        SharedPreferences prefs = prefs();
+        if (prefs == null) return false;
+        String salt = java.util.UUID.randomUUID().toString().replace("-", "");
+        prefs.edit().putString(ADMIN_PIN, salt + "|" + pinHash(pin, salt)).apply();
+        return true;
+    }
+
+    /** Whether the PIN matches the stored one. False on any mismatch or when no PIN is set. */
+    public static boolean verifyAdminPin(String pin) {
+        SharedPreferences prefs = prefs();
+        return prefs != null && hashMatches(prefs.getString(ADMIN_PIN, null), pin);
+    }
+
+    /** Removes the PIN and with it the gate (asked with the PIN when the gate is on). */
+    public static void clearAdminPin() {
+        SharedPreferences prefs = prefs();
+        if (prefs == null) return;
+        prefs.edit().remove(ADMIN_PIN).putBoolean("admin_lock", false).apply();
+        sAdminUnlocked = false;
+    }
+
     /** Whether to check GitHub for a newer release on launch. On by default. */
     public static boolean isAutoUpdateEnabled() {
         return getBlocked("auto_update", true);
@@ -296,6 +390,22 @@ public final class Config {
     public static boolean isGhostShortcut() { return getBlocked("ghost_shortcut", true); }
 
     /**
+     * Chats read under Ghost mode stay bold (unread) in the inbox: the unread answer stops
+     * vouching for messages read on this phone, so the list looks exactly as it would if the
+     * receipt had gone out — even though it never left. Off by default: Oxbow shows ghost-read
+     * chats as read, which matches what actually happened.
+     */
+    public static boolean isInboxBoldKept() { return getBlocked("ghost_inbox_bold", false); }
+
+    /**
+     * Screenshots anywhere in Instagram, not just of disappearing media: the window stand-ins
+     * drop FLAG_SECURE on every surface, so the app stops blacking out in screenshots and
+     * recordings. Only meaningful together with Hide screenshots (the detectors decide whether
+     * the sender is told), but independently switchable.
+     */
+    public static boolean isSecureWindowLifted() { return getBlocked("lift_secure", false); }
+
+    /**
      * Message ids Instagram reported as seen while Ghost mode held the receipt back. The inbox is
      * rebuilt from the server, which never learns about them, so without this a chat you read comes
      * back bold after a sync or a restart. shortcut: no eviction order, the whole set is dropped
@@ -320,7 +430,7 @@ public final class Config {
 
     /** Whether Ghost mode kept this message's receipt back and it was read on this phone. */
     public static boolean isItemSeen(String messageId) {
-        if (messageId == null || !isDmSeenHidden()) return false;
+        if (messageId == null || !isDmSeenHidden() || isInboxBoldKept()) return false;
         synchronized (SEEN_LOCK) {
             SharedPreferences prefs = prefs();
             return prefs != null && prefs.getStringSet(SEEN_ITEMS, Collections.emptySet()).contains(messageId);
@@ -346,23 +456,24 @@ public final class Config {
     private static final int FLAG_SECURE = 0x2000;
 
     /**
-     * Asked when Instagram is about to mark a window secure (Hide screenshots). True leaves the
-     * window capturable. A failed switch read keeps stock behaviour; this never throws.
+     * Asked when Instagram is about to mark a window secure (Hide screenshots, or Allow
+     * screenshots everywhere). True leaves the window capturable; a failed switch read keeps
+     * stock behaviour. This never throws.
      */
-    public static boolean liftScreenshotBlock() { return isScreenshotHidden(); }
+    public static boolean liftScreenshotBlock() { return isScreenshotHidden() || isSecureWindowLifted(); }
 
-    /** Stand-in for Window.setFlags: with Hide screenshots on, FLAG_SECURE never turns on. */
+    /** Stand-in for Window.setFlags: with Hide screenshots (or Allow screenshots everywhere) on, FLAG_SECURE never turns on. */
     public static void setFlags(Window window, int flags, int mask) {
-        if ((flags & mask & FLAG_SECURE) != 0 && isScreenshotHidden()) {
+        if ((flags & mask & FLAG_SECURE) != 0 && liftScreenshotBlock()) {
             flags &= ~FLAG_SECURE;
             mask &= ~FLAG_SECURE;
         }
         window.setFlags(flags, mask);
     }
 
-    /** Stand-in for Window.addFlags: with Hide screenshots on, FLAG_SECURE stays off. */
+    /** Stand-in for Window.addFlags: with Hide screenshots (or Allow screenshots everywhere) on, FLAG_SECURE stays off. */
     public static void addFlags(Window window, int flags) {
-        if ((flags & FLAG_SECURE) != 0 && isScreenshotHidden()) flags &= ~FLAG_SECURE;
+        if ((flags & FLAG_SECURE) != 0 && liftScreenshotBlock()) flags &= ~FLAG_SECURE;
         window.addFlags(flags);
     }
     /**

@@ -68,7 +68,7 @@ JAVA_BIN="${JAVA_BIN:-java}"
 
 # Signing material. apksigner ships with the Android SDK build-tools.
 KEYSTORE="${METRIDIUM_KEYSTORE:-$DIR/metridium.keystore}"
-KEY_ALIAS="${METRIDIUM_KEY_ALIAS:-feurstagram}"
+KEY_ALIAS="${METRIDIUM_KEY_ALIAS:-metridium}"
 APKSIGNER=""
 if [ -n "${ANDROID_HOME:-}" ]; then
     APKSIGNER="$(ls -t "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | head -1 || true)"

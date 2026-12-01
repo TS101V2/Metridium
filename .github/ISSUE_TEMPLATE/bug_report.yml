@@ -9,7 +9,7 @@ body:
         Thanks for reporting a bug. Please provide enough information to reproduce it.
 
   - type: input
-    id: feurstagram-version
+    id: metridium-version
     attributes:
       label: Metridium version
       description: Which Metridium release are you using?
@@ -122,7 +122,7 @@ body:
       required: true
 
   - type: textarea
-    id: feurstagram-settings
+    id: metridium-settings
     attributes:
       label: Metridium settings
       description: List the relevant toggles and whether you cleared cache, restarted, reinstalled, or changed settings recently.

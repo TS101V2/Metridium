@@ -18,6 +18,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
+import android.text.InputFilter;
+import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -26,9 +28,11 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.AccelerateInterpolator;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -131,7 +135,7 @@ public final class Settings {
         root.getViewTreeObserver().addOnGlobalLayoutListener(new HomeTabWatcher(root));
         Hiders.installAll(root);
         Context activity = getActivityContext(tabBar);
-        // Oxbow: no upstream follow card; "What's new" shows right away.
+        // Metridium: no upstream follow card; "What's new" shows right away.
         UpdateChecker.checkWhatsNew(activity);
         UpdateChecker.check(activity);
     }
@@ -439,6 +443,13 @@ public final class Settings {
         }
 
         @Override
+        public void dismiss() {
+            // Re-arm the Admin gate: the PIN is asked again on the next settings session.
+            Config.lockAdminArea();
+            super.dismiss();
+        }
+
+        @Override
         public void cancel() {
             if (closing) return;
             if (page == null || !isShowing() || !ValueAnimator.areAnimatorsEnabled()) {
@@ -596,10 +607,10 @@ public final class Settings {
         root.addView(actions, actionsLp);
 
         Button lock = makeButton(context, "Permanent lock", SURFACE_CONTAINER_HIGH, ON_SURFACE, true);
-        lock.setOnClickListener(v -> {
+        lock.setOnClickListener(v -> runGated(context, "Enabling the permanent lock", () -> {
             dialog.dismiss();
             confirmHardcore(context);
-        });
+        }));
         if (hardcore) {
             lock.setEnabled(false);
             lock.setAlpha(0.38f);
@@ -644,8 +655,17 @@ public final class Settings {
         addSectionRow(context, keep, "save", "Keep and privacy", keepSummary(),
                 () -> pages.open("Keep and privacy", "Save what matters, leave no trace.",
                         Settings::buildKeep));
+        addSectionRow(context, keep, "direct", "Chats", chatSummary(),
+                () -> pages.open("Chats", "What the other side sees, and what Instagram sees.",
+                        Settings::buildChats));
         addSectionRow(context, keep, "lock", "Lock", lockSummary(),
-                () -> pages.open("Lock", "Slow yourself down before undoing a block.", Settings::buildLock));
+                () -> runGated(context, "The Lock page",
+                        () -> pages.open("Lock", "Slow yourself down before undoing a block.",
+                                Settings::buildLock)));
+        addSectionRow(context, keep, "shield", "Admin", adminSummary(),
+                () -> runGated(context, "The Admin page",
+                        () -> pages.open("Admin", "The PIN that keeps the lock locked.",
+                                Settings::buildAdmin)));
         sealGroup(context, keep);
 
         LinearLayout app = addSection(context, column, "App");
@@ -742,21 +762,249 @@ public final class Settings {
         addRow(context, keep, "Download all slides", "download_all_slides", Config.isDownloadAllSlides());
         addRow(context, keep, "Clean shared links", "clean_links", Config.isCleanLinks());
         sealGroup(context, keep);
-
-        LinearLayout ghost = addSection(context, column, "Ghost mode");
-        addRow(context, ghost, "Don't mark stories as seen", "ghost_story_seen", Config.isStorySeenHidden());
-        addRow(context, ghost, "Don't send read receipts", "ghost_dm_seen", Config.isDmSeenHidden());
-        addRow(context, ghost, "Don't show typing", "ghost_typing", Config.isTypingHidden());
-        addRow(context, ghost, "Hide screenshots", "ghost_screenshot", Config.isScreenshotHidden());
-        addRow(context, ghost, "Long-press New message", "ghost_shortcut", Config.isGhostShortcut());
-        sealGroup(context, ghost);
     }
 
     private static String keepSummary() {
+        return (Config.isDownloadEnabled() ? "Downloads on" : "Downloads off")
+                + (Config.isCleanLinks() ? ", links cleaned" : ", links as shared");
+    }
+
+    // --- Chats page: everything the other side of a conversation could learn ---
+
+    private static void buildChats(Context context, LinearLayout column) {
+        LinearLayout ghost = addSection(context, column, "Ghost mode");
+        addRow(context, ghost, "Don't mark stories as seen", "ghost_story_seen", Config.isStorySeenHidden());
+        addRow(context, ghost, "Don't send read receipts", "ghost_dm_seen", Config.isDmSeenHidden());
+        addRow(context, ghost, "Read chats stay bold", "ghost_inbox_bold", Config.isInboxBoldKept());
+        addRow(context, ghost, "Don't show typing", "ghost_typing", Config.isTypingHidden());
+        addRow(context, ghost, "Long-press New message", "ghost_shortcut", Config.isGhostShortcut());
+        sealGroup(context, ghost);
+
+        LinearLayout shots = addSection(context, column, "Screenshots");
+        addRow(context, shots, "Hide screenshots", "ghost_screenshot", Config.isScreenshotHidden());
+        addRow(context, shots, "Allow screenshots everywhere", "lift_secure", Config.isSecureWindowLifted());
+        sealGroup(context, shots);
+    }
+
+    private static String chatSummary() {
         int ghost = (Config.isStorySeenHidden() ? 1 : 0) + (Config.isDmSeenHidden() ? 1 : 0)
                 + (Config.isTypingHidden() ? 1 : 0) + (Config.isScreenshotHidden() ? 1 : 0);
-        return (Config.isDownloadEnabled() ? "Downloads on" : "Downloads off")
-                + (ghost == 0 ? ", ghost mode off" : ", ghost mode " + ghost + "/4");
+        return (ghost == 0 ? "Ghost mode off" : "Ghost mode " + ghost + "/4")
+                + (Config.isInboxBoldKept() ? ", inbox bold" : "")
+                + (Config.isSecureWindowLifted() ? ", screenshots allowed" : "");
+    }
+
+    // --- Admin page: the PIN that keeps the lock locked ------------------------
+
+    private static String adminSummary() {
+        if (!Config.isAdminLockEnabled()) return Config.hasAdminPin() ? "PIN set, lock off" : "No PIN";
+        return "PIN lock on";
+    }
+
+    private static void buildAdmin(Context context, LinearLayout column) {
+        LinearLayout info = addGroup(context, column);
+        makeRow(context, info, "What the Admin lock protects",
+                "The Lock page, the Permanent lock button and this page ask for the PIN while the "
+                        + "gate is on. Closing settings re-arms it; nothing here can be bypassed "
+                        + "except by reinstalling Instagram, which clears every Metridium setting.");
+        sealGroup(context, info);
+
+        LinearLayout gate = addGroup(context, column);
+        LinearLayout gateRow = makeRow(context, gate, "Admin lock",
+                Config.hasAdminPin()
+                        ? "Ask for the PIN before the lock can be changed."
+                        : "Switching this on sets a PIN first: the gate needs one.");
+        ExpressiveSwitch toggle = new ExpressiveSwitch(context);
+        toggle.setChecked(Config.isAdminLockEnabled());
+        toggle.setContentDescription("Admin lock");
+        boolean[] reverting = {false};
+        toggle.setOnCheckedChangeListener((btn, on) -> {
+            if (reverting[0]) return;
+            if (on) {
+                if (Config.hasAdminPin()) {
+                    Config.setBlocked("admin_lock", true);
+                } else {
+                    snapBack(btn, on, reverting);
+                    showPinDialog(context, "Set the Admin PIN",
+                            "4-8 digits. Changing or removing the lock asks for it.", true,
+                            () -> Config.setBlocked("admin_lock", true));
+                }
+            } else {
+                // Turning the gate off is exactly what it exists to prevent: ask for the PIN first.
+                snapBack(btn, on, reverting);
+                runGated(context, "Turning the Admin lock off", () -> {
+                    Config.setBlocked("admin_lock", false);
+                    Toast.makeText(context, "Admin lock off", Toast.LENGTH_SHORT).show();
+                });
+            }
+        });
+        gateRow.addView(toggle);
+        gateRow.setOnClickListener(v -> toggle.toggle());
+        sealGroup(context, gate);
+
+        LinearLayout pin = addSection(context, column, "PIN");
+        LinearLayout changeRow = makeRow(context, pin, Config.hasAdminPin() ? "Change PIN" : "Set PIN",
+                "The PIN never leaves this phone; only its salted hash is stored.");
+        changeRow.setOnClickListener(v -> runGated(context, "Changing the PIN",
+                () -> showPinDialog(context, Config.hasAdminPin() ? "Change the Admin PIN" : "Set the Admin PIN",
+                        "4-8 digits, entered twice.", true, null)));
+        pin.addView(changeRow);
+
+        if (Config.hasAdminPin()) {
+            LinearLayout removeRow = makeRow(context, pin, "Remove PIN",
+                    "Removes the PIN and turns the Admin lock off with it.");
+            removeRow.setOnClickListener(v -> runGated(context, "Removing the PIN", () ->
+                    showConfirm(context, "Remove the Admin PIN?",
+                            "The Admin lock turns off with it. Everything the gate protected can be "
+                                    + "changed again without a PIN.",
+                            "Remove", ERROR, ON_ERROR,
+                            () -> {
+                                Config.clearAdminPin();
+                                Toast.makeText(context, "Admin PIN removed", Toast.LENGTH_SHORT).show();
+                            })));
+            pin.addView(removeRow);
+        }
+        sealGroup(context, pin);
+    }
+
+    /**
+     * Runs the click only when the Admin gate is off or already unlocked this session;
+     * otherwise asks for the PIN first and runs the click once it is verified.
+     */
+    private static void runGated(Context context, String what, Runnable onClick) {
+        if (Config.isAdminAreaUnlocked()) {
+            onClick.run();
+            return;
+        }
+        showPinDialog(context, "Enter the Admin PIN", what + " is protected by the Admin lock.", false, onClick);
+    }
+
+    // --- The PIN card -----------------------------------------------------------
+
+    /** Pin-entry states: verify one entry, or set one and ask again to confirm. */
+    private static final int PIN_VERIFY = 0;
+    private static final int PIN_SET_FIRST = 1;
+    private static final int PIN_SET_CONFIRM = 2;
+
+    /**
+     * The centred PIN card. {@code setting} asks for the new PIN twice; otherwise the one
+     * entry must match the stored PIN, and {@code onVerified} runs after a correct one.
+     * The card shares the shape of {@link #showConfirm}: same frame, same buttons.
+     */
+    public static void showPinDialog(Context context, String titleText, String bodyText,
+                                     boolean setting, Runnable onVerified) {
+        try {
+            Dialog dialog = new Dialog(context);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+            FrameLayout frame = cardFrame(context);
+            LinearLayout card = addCard(context, frame);
+
+            TextView title = new TextView(context);
+            title.setText(titleText);
+            titleLarge(title);
+            card.addView(title);
+
+            final int[] state = {setting ? PIN_SET_FIRST : PIN_VERIFY};
+            final String[] first = {null};
+
+            TextView bodyView = new TextView(context);
+            bodyView.setText(bodyText);
+            body(bodyView);
+            bodyView.setPadding(0, dp(context, 8), 0, 0);
+            card.addView(bodyView);
+
+            EditText field = new EditText(context);
+            field.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+            field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(8)});
+            field.setMaxLines(1);
+            field.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
+            field.setLetterSpacing(0.35f);
+            field.setTextColor(ON_SURFACE);
+            field.setHint("····");
+            field.setHintTextColor(ON_SURFACE_VARIANT);
+            field.setBackground(roundedRect(SURFACE_CONTAINER, CORNER_L, context));
+            field.setPadding(dp(context, 16), dp(context, 14), dp(context, 16), dp(context, 14));
+            LinearLayout.LayoutParams fieldLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            fieldLp.setMargins(0, dp(context, 16), 0, 0);
+            card.addView(field, fieldLp);
+
+            TextView error = new TextView(context);
+            error.setText("");
+            body(error);
+            error.setTextColor(ERROR);
+            error.setPadding(0, dp(context, 8), 0, 0);
+            card.addView(error);
+
+            LinearLayout buttons = new LinearLayout(context);
+            buttons.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams buttonsLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            buttonsLp.setMargins(0, dp(context, 24), 0, 0);
+            card.addView(buttons, buttonsLp);
+
+            Button cancel = makeButton(context, "Cancel", 0, ON_SURFACE, false);
+            cancel.setBackground(outlined(context, OUTLINE_VARIANT));
+            cancel.setOnClickListener(v -> dialog.dismiss());
+            buttons.addView(cancel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            View spacer = new View(context);
+            buttons.addView(spacer, new LinearLayout.LayoutParams(dp(context, 8), 1));
+
+            Button confirm = makeButton(context, setting ? "Next" : "Unlock", PRIMARY, ON_PRIMARY, true);
+            buttons.addView(confirm, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            Runnable[] attempt = new Runnable[1];
+            attempt[0] = () -> {
+                String pin = field.getText().toString();
+                error.setText("");
+                if (state[0] == PIN_VERIFY) {
+                    if (Config.verifyAdminPin(pin)) {
+                        Config.unlockAdminArea();
+                        dialog.dismiss();
+                        if (onVerified != null) onVerified.run();
+                    } else {
+                        error.setText("Wrong PIN. Try again.");
+                        field.setText("");
+                    }
+                } else if (!Config.isValidPin(pin)) {
+                    error.setText("Use 4-8 digits.");
+                } else if (state[0] == PIN_SET_FIRST) {
+                    first[0] = pin;
+                    state[0] = PIN_SET_CONFIRM;
+                    field.setText("");
+                    bodyView.setText("Repeat the PIN to confirm.");
+                    confirm.setText("Confirm");
+                } else if (pin.equals(first[0]) && Config.setAdminPin(pin)) {
+                    Config.unlockAdminArea();
+                    dialog.dismiss();
+                    Toast.makeText(context, "Admin PIN set", Toast.LENGTH_SHORT).show();
+                    if (onVerified != null) onVerified.run();
+                } else {
+                    error.setText("PINs didn't match. Start again.");
+                    first[0] = null;
+                    state[0] = PIN_SET_FIRST;
+                    field.setText("");
+                    bodyView.setText("4-8 digits, entered twice.");
+                    confirm.setText("Next");
+                }
+            };
+            confirm.setOnClickListener(v -> attempt[0].run());
+            field.setOnEditorActionListener((v, actionId, event) -> {
+                attempt[0].run();
+                return true;
+            });
+
+            dialog.setContentView(frame);
+            dialog.setCanceledOnTouchOutside(true);
+            styleWindow(dialog, 0, 0.6f);
+            dialog.show();
+            field.requestFocus();
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        } catch (Throwable t) {
+            Toast.makeText(context, "Unable to open PIN entry", Toast.LENGTH_LONG).show();
+        }
     }
 
     private static void buildDisplay(Context context, LinearLayout column) {
@@ -1554,6 +1802,9 @@ public final class Settings {
         if (key.equals("ghost_typing")) return "Others don't see “typing…” while you write.";
         if (key.equals("ghost_screenshot")) return "Don't tell people when you screenshot their disappearing photo or video. Screens Instagram blocks screenshots on allow them too.";
         if (key.equals("ghost_shortcut")) return "Hold New message in the inbox to switch all four on or off.";
+        if (key.equals("ghost_inbox_bold")) return "Chats read in ghost mode still show unread in the inbox list.";
+        if (key.equals("lift_secure")) return "Instagram stops blacking out in screenshots and recordings everywhere.";
+        if (key.equals("admin_lock")) return "Ask for the PIN before the lock can be changed.";
         if (key.equals("block_comments")) return "Hide comment buttons and never open comments.";
         if (key.equals("block_endless_scroll")) return "A reel you open stays one reel. No “more like this” feeds.";
         if (key.equals("block_story_swipe_up")) return "The swipe-up gesture on a story does nothing. No reply bar, no quick reactions.";

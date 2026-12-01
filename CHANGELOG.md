@@ -282,7 +282,7 @@ kept below, unchanged.
 
 ### Changed
 - **New official Instagram account.** Metridium moved to a new account,
-  [@feurstagram_off](https://www.instagram.com/feurstagram_off/). The card shown after an
+  [@metridium_off](https://www.instagram.com/metridium_off/). The card shown after an
   install or update now introduces it as the new account, and *Follow* opens it. The card
   runs once per update, so users who already dismissed it for the old account see it again
   with this release.
@@ -296,7 +296,7 @@ kept below, unchanged.
 ### Added
 - **Follow the official account.** The first launch after installing or updating
   Metridium shows a card inviting the user to follow
-  [@feurstagram_official](https://www.instagram.com/feurstagram_official/), where every
+  [@metridium_official](https://www.instagram.com/metridium_official/), where every
   release is announced. *Follow* opens the profile inside the app, *Not now* closes it.
   "After an install or update" is read from the package's `lastUpdateTime`, not its
   versionName, so a re-release on the same Instagram base counts too; it is shown once per
@@ -307,7 +307,7 @@ kept below, unchanged.
   WallHabit, the EU's findings on Instagram's addictive design), a press kit, a French
   version of the main pages, structured data, `hreflang` pairs and a `sitemap.xml`.
 - The website shows the total download count, loaded from GitHub when the page opens, and
-  the official contact address, feurstagram@gmail.com.
+  the official contact address, metridium@gmail.com.
 
 ### Fixed
 - **Deep links keep working on Instagram 446.** Instagram 446 reshaped the family-app scope

@@ -74,7 +74,7 @@ val captionDraftPatch = bytecodePatch(
         val (eventField, emit) = events.singleOrNull()
             ?: throw PatchException("Caption has no unique edit event")
         caption.addBridge(
-            "feurstagramSaveCaption", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"), "V", registers = 3,
+            "metridiumSaveCaption", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"), "V", registers = 3,
             """
                 instance-of v0, p1, Ljava/lang/String;
                 if-eqz v0, :done
@@ -105,7 +105,7 @@ val captionDraftPatch = bytecodePatch(
                     val owner = (load as TwoRegisterInstruction).registerB
                     val text = (call as FiveRegisterInstruction).registerD
                     method.addInstructions(call.location.index,
-                        "invoke-static { v$owner, v$text }, $captionType->feurstagramSaveCaption(Ljava/lang/Object;Ljava/lang/Object;)V")
+                        "invoke-static { v$owner, v$text }, $captionType->metridiumSaveCaption(Ljava/lang/Object;Ljava/lang/Object;)V")
                     edits++
                 }
             }

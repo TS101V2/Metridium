@@ -6,7 +6,7 @@
 </p>
 
 <h1 align="center">Metridium: Instagram without Reels or ads for Android, feed optional</h1>
-<h3 align="center">Instagram, cut off from the current.</h3>
+<h3 align="center">Instagram, anchored to the rock you choose.</h3>
 
 <p align="center">
   <a href="https://github.com/YOUR_GITHUB_USERNAME/metridium/releases/latest"><img src="https://img.shields.io/github/v/release/YOUR_GITHUB_USERNAME/metridium?color=2ea44f" alt="Release"></a>
@@ -23,8 +23,19 @@ Nothing to configure to get started, and every block still has its own switch. W
 feed? Leave it on, or show only people you follow, and cut just the Reels. Want to make sure
 you stay out? Turn on the permanent lock: you can tighten your blocks, never loosen them.
 
-The name: an metridium is a lake that used to be part of a river, until the river found a
-shorter way and left it behind. Still water, cut off from the current.
+The name: a *Metridium* is a genus of sea anemone. It sits anchored on its rock, and what
+drifts past stays in the water unless the anemone itself reaches for it.
+
+Metridium's additions over Oxbow:
+
+- **Chats page** — every chat-related switch in one place, with two new ones: *Read chats
+  stay bold* (ghost-read chats keep showing unread in the inbox) and *Allow screenshots
+  everywhere* (Instagram stops blacking out in screenshots and recordings).
+- **Admin panel** — a PIN (salted SHA-256, never stored) that locks the Lock page, the
+  Permanent lock button and the PIN itself away from the 11pm version of you. Closing
+  settings re-arms it.
+- **Control Panel app** (`panel/`) — a standalone APK holding the whole configuration with
+  the same Admin gate, and JSON export/import of the switch state.
 
 **[Download the latest APK](https://github.com/YOUR_GITHUB_USERNAME/metridium/releases/latest)** ·
 [Patch it yourself](#install) · [FAQ](#faq) · [How it compares](#how-it-compares)

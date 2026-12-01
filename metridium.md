@@ -1,11 +1,14 @@
 # Metridium
 
-Fork of [FeurStagram](https://github.com/jean-voila/FeurStagram). An oxbow is a calm lake
-cut off from the river's main current: Instagram off the stream, keeping what matters.
+Fork of [Oxbow](https://github.com/aic0d3r/oxbow) (GPL-3.0), which is itself a fork of
+[FeurStagram](https://github.com/jean-voila/FeurStagram). A *Metridium* is a genus of sea
+anemone: it sits anchored on its rock, and what drifts past stays in the water unless the
+anemone itself reaches for it. Instagram off the stream, keeping what matters.
 
-**Direction: calm + keep.** Upstream's wellbeing patches stay the core (we merge `upstream`
+**Direction: calm + keep.** Upstream's wellbeing patches stay the core (merge `upstream`
 for new Instagram versions). On top of them, utilities that let you *keep* things, never ones
-that pull you back into scrolling.
+that pull you back into scrolling. Metridium adds the chat-customisation page (finer Ghost-mode
+control) and the Admin panel (a PIN that locks the lock away from the 11pm version of you).
 
 ## Features (Instagram 456.1.0.56.78)
 
